@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1c1912">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blue &amp; Gray">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Blue &amp; Gray &mdash; A One-Hour Wargame</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <h1>Blue &amp; Gray</h1>
+  <p class="subtitle">An American Civil War tabletop wargame &mdash; hotseat, two players, one browser.</p>
+</header>
+
+<!-- ============ SETUP SCREEN ============ -->
+<section id="screen-setup" class="screen active">
+  <h2>Muster Your Armies</h2>
+
+  <div class="game-options">
+    <div class="option-group">
+      <h3>Game Length</h3>
+      <label><input type="radio" name="turn-limit" value="10"> 10 Turns (Quick)</label>
+      <label><input type="radio" name="turn-limit" value="15" checked> 15 Turns (Standard)</label>
+    </div>
+    <div class="option-group">
+      <h3>Opponent</h3>
+      <label><input type="radio" name="opponent-mode" value="twoPlayer" checked> Two Player (hotseat)</label>
+      <label><input type="radio" name="opponent-mode" value="aiConfederate"> vs AI &mdash; I play Union (Blue)</label>
+      <label><input type="radio" name="opponent-mode" value="aiUnion"> vs AI &mdash; I play Confederate (Gray)</label>
+    </div>
+  </div>
+
+  <p class="hint">Each side fields exactly six units: 3&ndash;4 Infantry, 0&ndash;2 Artillery, 0&ndash;2 Zouaves, 0&ndash;2 Cavalry.</p>
+
+  <div class="army-forms">
+    <div class="army-form union">
+      <h3>Union Army</h3>
+      <button class="btn-secondary btn-randomize" data-side="union" type="button">🎲 Randomize Composition</button>
+      <div class="unit-stepper" data-side="union" data-type="infantry">
+        <label>Infantry</label>
+        <div class="stepper"><button class="dec">&minus;</button><span class="count">4</span><button class="inc">+</button></div>
+      </div>
+      <div class="unit-stepper" data-side="union" data-type="artillery">
+        <label>Artillery</label>
+        <div class="stepper"><button class="dec">&minus;</button><span class="count">1</span><button class="inc">+</button></div>
+      </div>
+      <div class="unit-stepper" data-side="union" data-type="zouaves">
+        <label>Zouaves</label>
+        <div class="stepper"><button class="dec">&minus;</button><span class="count">0</span><button class="inc">+</button></div>
+      </div>
+      <div class="unit-stepper" data-side="union" data-type="cavalry">
+        <label>Cavalry</label>
+        <div class="stepper"><button class="dec">&minus;</button><span class="count">1</span><button class="inc">+</button></div>
+      </div>
+      <p class="total">Total: <span class="total-count">6</span> / 6</p>
+    </div>
+
+    <div class="army-form confederate">
+      <h3>Confederate Army</h3>
+      <button class="btn-secondary btn-randomize" data-side="confederate" type="button">🎲 Randomize Composition</button>
+      <div class="unit-stepper" data-side="confederate" data-type="infantry">
+        <label>Infantry</label>
+        <div class="stepper"><button class="dec">&minus;</button><span class="count">4</span><button class="inc">+</button></div>
+      </div>
+      <div class="unit-stepper" data-side="confederate" data-type="artillery">
+        <label>Artillery</label>
+        <div class="stepper"><button class="dec">&minus;</button><span class="count">1</span><button class="inc">+</button></div>
+      </div>
+      <div class="unit-stepper" data-side="confederate" data-type="zouaves">
+        <label>Zouaves</label>
+        <div class="stepper"><button class="dec">&minus;</button><span class="count">1</span><button class="inc">+</button></div>
+      </div>
+      <div class="unit-stepper" data-side="confederate" data-type="cavalry">
+        <label>Cavalry</label>
+        <div class="stepper"><button class="dec">&minus;</button><span class="count">0</span><button class="inc">+</button></div>
+      </div>
+      <p class="total">Total: <span class="total-count">6</span> / 6</p>
+    </div>
+  </div>
+
+  <p id="setup-error" class="error-msg"></p>
+  <button id="btn-to-deployment" class="btn-primary">Proceed to Deployment</button>
+
+  <details class="rules-summary">
+    <summary>Rules Reference (Chapter 15, American Civil War Wargames Rules)</summary>
+    <div class="rules-text">
+      <h4>Unit Types</h4>
+      <p>Infantry, Zouaves, Cavalry occupy a 4&ndash;6" frontage; Artillery is deployed over 2&ndash;3".</p>
+      <h4>Sequence of Play</h4>
+      <p>Each turn: 1. Movement &nbsp;2. Shooting &nbsp;3. Eliminating Units &mdash; performed by each player in turn.</p>
+      <h4>Movement</h4>
+      <table>
+        <tr><th>Unit</th><th>Move</th></tr>
+        <tr><td>Infantry / Artillery</td><td>6"</td></tr>
+        <tr><td>Zouaves</td><td>9"</td></tr>
+        <tr><td>Cavalry</td><td>12"</td></tr>
+      </table>
+      <p>Units pivot freely on their centre point at the start and/or end of their move. Woods and Towns may only be entered by Infantry and Zouaves. Marshland and Lakes are impassable. Rivers may only be crossed at a bridge or ford. Moving entirely by road adds 3" to the move. Units may not shoot if they moved this turn, and may not end a move overlapping another unit.</p>
+      <h4>Shooting</h4>
+      <p>Field of fire is 45&deg; either side of facing (360&deg; for units in a town). Range is 12" for Infantry/Zouaves/Cavalry, 48" for Artillery. Roll a die: Infantry use it unmodified, Zouaves add 2, Cavalry and Artillery subtract 2. Targets in woods or a town suffer only half the resulting hits (rounded in the shooter's favour).</p>
+      <h4>Eliminating Units</h4>
+      <p>A unit is eliminated once it has accumulated 15 hits.</p>
+      <h4>Chance Cards</h4>
+      <table>
+        <tr><th>Roll (1&ndash;15)</th><th>Result</th></tr>
+        <tr><td>1&ndash;5</td><td>No Event. Nothing happens.</td></tr>
+        <tr><td>6&ndash;7</td><td>Confusion. 1&ndash;3 of one's own units may not move this turn.</td></tr>
+        <tr><td>8&ndash;9</td><td>Ammunition Shortage. 1&ndash;3 of one's own units may not shoot this turn.</td></tr>
+        <tr><td>10</td><td>Demoralization. A single unit on one's own side acquires 1&ndash;6 hits.</td></tr>
+        <tr><td>11&ndash;12</td><td>Initiative. A single unit on one's own side may either move twice, move and then shoot, or shoot twice.</td></tr>
+        <tr><td>13&ndash;14</td><td>Rally. 1&ndash;3 of one's own units remove 1&ndash;3 hit points.</td></tr>
+        <tr><td>15</td><td>Enemy Panic. A single enemy unit acquires 1&ndash;6 hits.</td></tr>
+      </table>
+      <p class="house-rule-note"><em>House rule (not specified in the source excerpt):</em> if the turn limit (10 or 15, chosen at setup) is reached without a wipeout, the side that has inflicted more hits than it has suffered wins; equal hits is a draw.</p>
+      <p class="house-rule-note"><em>House rule &mdash; AI Opponent:</em> instead of two-player hotseat, you may play against a simple computer opponent controlling Union or Confederate. It marches each of its units toward the nearest living enemy and fires on whichever valid target is closest to elimination &mdash; it isn't a tactical genius, just a stand-in for a second player.</p>
+      <p class="house-rule-note"><em>House rule &mdash; Activation Limit:</em> at the start of each side's turn, roll a d6. That many units may be activated (moved, or held to fire) this turn &mdash; the rest must stand idle. Composition and deployment can also be randomized instead of chosen by hand.</p>
+      <p class="house-rule-note"><em>House rule &mdash; Turn Order:</em> rather than a fixed side always moving first, a d6 is rolled at the start of every turn (1&ndash;3 Union, 4&ndash;6 Confederate) to decide who goes first that turn.</p>
+      <p class="house-rule-note"><em>House rule &mdash; Movement Collision:</em> only a move's final position is checked for overlap with another unit; the source excerpt's "may not pass through each other" is simplified to just that endpoint check.</p>
+      <p class="house-rule-note"><em>House rule &mdash; Chance Cards:</em> the table above is normally drawn only for a solo player's opponent. Here, both sides draw one automatically at the start of every one of their turns (a d15, rather than a physical card deck) &mdash; "one's own side" and "enemy" are always relative to whichever side's turn it is.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============ DEPLOYMENT SCREEN ============ -->
+<section id="screen-deployment" class="screen">
+  <h2>Deploy Your Forces</h2>
+  <p class="hint" id="deployment-hint">Click inside your highlighted deployment zone to place the next unit.</p>
+  <div class="board-wrap">
+    <svg id="board-svg" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+  <div class="deployment-buttons">
+    <button id="btn-redraw-terrain" class="btn-secondary">🌍 Redraw Battlefield</button>
+    <button id="btn-deploy-random" class="btn-secondary">🎲 Deploy Remaining Randomly</button>
+    <button id="btn-to-battle" class="btn-primary" disabled>Begin Battle</button>
+  </div>
+</section>
+
+<!-- ============ BATTLE SCREEN ============ -->
+<section id="screen-battle" class="screen">
+  <div class="battle-layout">
+    <div class="board-wrap">
+      <svg id="board-svg-battle" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <aside class="side-panel">
+      <div class="turn-tracker">
+        <div class="turn-number">Turn <span id="turn-number">1</span></div>
+        <div class="active-side" id="active-side-label">Union &mdash; Movement Phase</div>
+        <div class="activations-label" id="activations-label"></div>
+      </div>
+      <div class="action-buttons">
+        <button id="btn-cancel-action" class="btn-secondary">Cancel Selection</button>
+        <button id="btn-end-phase" class="btn-primary">End Movement Phase</button>
+      </div>
+      <div id="instruction-line" class="instruction-line"></div>
+      <h4>Roster</h4>
+      <div id="roster-list" class="roster-list"></div>
+      <h4>Battle Log</h4>
+      <div id="battle-log" class="battle-log"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ VICTORY MODAL ============ -->
+<div id="victory-modal" class="modal hidden">
+  <div class="modal-content">
+    <h2 id="victory-title">Victory!</h2>
+    <p id="victory-text"></p>
+    <button id="btn-new-game" class="btn-primary">New Game</button>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/state.js"></script>
+<script src="js/chance.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function (err) {
+      console.warn('Offline support unavailable:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
