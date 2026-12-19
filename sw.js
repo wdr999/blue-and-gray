@@ -2,7 +2,7 @@
 // as soon as there's a connection; the cache is the fallback when there isn't.
 // Bump the version number if the list of files changes.
 var CACHE_PREFIX = 'blue-gray-';
-var CACHE = CACHE_PREFIX + 'v1';
+var CACHE = CACHE_PREFIX + 'v2';
 
 var FILES = [
   './',
@@ -15,6 +15,7 @@ var FILES = [
   './js/state.js',
   './js/chance.js',
   './js/render.js',
+  './js/save.js',
   './js/ui.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -25,7 +26,9 @@ var FILES = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE)
-      .then(function (cache) { return cache.addAll(FILES); })
+      .then(function (cache) {
+        return cache.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); }));
+      })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -49,7 +52,7 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then(function (res) {
         if (res.ok) {
           var copy = res.clone();

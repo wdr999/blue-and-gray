@@ -141,6 +141,7 @@
     <button id="btn-redraw-terrain" class="btn-secondary">🌍 Redraw Battlefield</button>
     <button id="btn-deploy-random" class="btn-secondary">🎲 Deploy Remaining Randomly</button>
     <button id="btn-to-battle" class="btn-primary" disabled>Begin Battle</button>
+    <button class="btn-secondary btn-abandon" type="button">✖ Abandon Game</button>
   </div>
 </section>
 
@@ -165,6 +166,7 @@
       <div id="roster-list" class="roster-list"></div>
       <h4>Battle Log</h4>
       <div id="battle-log" class="battle-log"></div>
+      <button class="btn-secondary btn-abandon btn-quit" type="button">✖ Abandon Game</button>
     </aside>
   </div>
 </section>
@@ -184,6 +186,7 @@
 <script src="js/state.js"></script>
 <script src="js/chance.js"></script>
 <script src="js/render.js"></script>
+<script src="js/save.js"></script>
 <script src="js/ui.js"></script>
 <script>
 if ('serviceWorker' in navigator) {

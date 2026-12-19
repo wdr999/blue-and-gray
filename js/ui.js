@@ -85,16 +85,22 @@
     }
 
     ACW.buildDeploymentQueue();
+    openDeployment();
+  });
+
+  // ---------- Deployment screen ----------
+
+  function openDeployment() {
     svgDeploy = $('board-svg');
     ACW.render.initBoard(svgDeploy, { showDeploymentZones: true });
     ACW.render.drawUnits(svgDeploy);
     updateDeploymentHint();
     showScreen('screen-deployment');
-  });
+  }
 
-  // ---------- Deployment screen ----------
-
+  // Called after every change to the deployment, so it also saves.
   function updateDeploymentHint(done) {
+    ACW.save.write('deployment');
     if (done || state.deploymentQueue.length === 0) {
       $('deployment-hint').textContent = 'All units deployed. Click "Begin Battle" to start!';
       $('btn-to-battle').disabled = false;
@@ -200,6 +206,7 @@
     ACW.TERRAIN = ACW.generateTerrain();
     ACW.render.initBoard(svgDeploy, { showDeploymentZones: true });
     ACW.render.drawUnits(svgDeploy);
+    ACW.save.write('deployment');
   });
 
   function rollActivations(side) {
@@ -225,9 +232,16 @@
     checkVictory();
   }
 
-  $('btn-to-battle').addEventListener('click', function () {
+  function openBattle() {
     svgBattle = $('board-svg-battle');
     ACW.render.initBoard(svgBattle, { showDeploymentZones: false });
+    if (!battleHandlersAttached) { attachBattleHandlers(); battleHandlersAttached = true; }
+    showScreen('screen-battle');
+    refreshBattleUI();
+    runAiTurnIfNeeded();
+  }
+
+  $('btn-to-battle').addEventListener('click', function () {
     state.turnNumber = 1;
     state.phase = 'movement';
     ACW.resetSideFlags('union');
@@ -236,10 +250,7 @@
     rollFirstSide();
     state.activeSide = state.firstSide;
     startTurn(state.activeSide);
-    if (!battleHandlersAttached) { attachBattleHandlers(); battleHandlersAttached = true; }
-    showScreen('screen-battle');
-    refreshBattleUI();
-    runAiTurnIfNeeded();
+    openBattle();
   });
 
   // ---------- Battle screen ----------
@@ -327,6 +338,7 @@
     setInstruction(defaultInstruction(), false);
     renderRoster();
     renderLog();
+    ACW.save.write('battle');
 
     if (state.gameOver) showVictoryModal();
   }
@@ -458,7 +470,18 @@
     $('victory-modal').classList.remove('hidden');
   }
 
-  $('btn-new-game').addEventListener('click', function () { location.reload(); });
+  function startOver() {
+    ACW.save.discard();
+    location.reload();
+  }
+
+  $('btn-new-game').addEventListener('click', startOver);
+
+  document.querySelectorAll('.btn-abandon').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (window.confirm('Abandon this game and start a new one?')) startOver();
+    });
+  });
 
   $('btn-cancel-action').addEventListener('click', function () {
     if (state.aiThinking) return;
@@ -697,6 +720,22 @@
   }
 
   // ---------- boot ----------
+
+  function resumeSavedGame() {
+    var saved = ACW.save.read();
+    if (!saved) return;
+    Object.assign(state, saved.state); // same object: other code holds a reference
+    ACW.TERRAIN = saved.terrain;
+    // A half-made choice (unit picked, facing not yet set) is simply dropped.
+    state.selectedUnitId = null;
+    state.mode = 'idle';
+    state.pendingMove = null;
+    state.aiThinking = false;
+    if (saved.screen === 'deployment') openDeployment();
+    else openBattle();
+  }
+
   wireSteppers();
   refreshSetupUI();
+  resumeSavedGame();
 })();
